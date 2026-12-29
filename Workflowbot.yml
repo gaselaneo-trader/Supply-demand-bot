@@ -1,0 +1,25 @@
+name: Supply Demand Bot
+on:
+  schedule:
+    - cron: "*/15 * * * 1-5"
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test message
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BOTTOKEN: ${{ secrets.BOTTOKEN }}
+          CHATID: ${{ secrets.CHATID }}
+        run: |
+          python -c "import os,urllib.request,urllib.parse; d=urllib.parse.urlencode({'chat_id':os.environ['CHATID'],'text':'Bot connected. Scanning GER30 and US30 M15 supply/demand.'}).encode(); urllib.request.urlopen('https://api.telegram.org/bot'+os.environ['BOTTOKEN']+'/sendMessage',data=d)"
+      - name: Run scanner
+        env:
+          BOTTOKEN: ${{ secrets.BOTTOKEN }}
+          CHATID: ${{ secrets.CHATID }}
+        run: python bot.py
